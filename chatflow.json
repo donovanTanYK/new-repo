@@ -1,0 +1,105 @@
+{
+  "name": "Meal Assistant Chatbot",
+  "nodes": [
+    {
+      "id": "1",
+      "type": "LLMChain",
+      "name": "Router LLM",
+      "data": {
+        "prompt": "You are a meal assistant bot. Classify the user query into one of these categories:\n1. FAQ\n2. RecipeRecommendation\n3. MealLogging\n4. General\n\nReturn only the category name."
+      },
+      "position": { "x": 100, "y": 100 }
+    },
+    {
+      "id": "2",
+      "type": "Router",
+      "name": "Query Router",
+      "data": {},
+      "position": { "x": 400, "y": 100 }
+    },
+    {
+      "id": "3",
+      "type": "VectorStoreRetriever",
+      "name": "FAQ Retriever",
+      "data": {
+        "vectorStore": "Pinecone",
+        "topK": 3
+      },
+      "position": { "x": 100, "y": 300 }
+    },
+    {
+      "id": "4",
+      "type": "LLMChain",
+      "name": "FAQ Answer LLM",
+      "data": {
+        "prompt": "Use the retrieved documents to answer the user's question clearly and concisely."
+      },
+      "position": { "x": 400, "y": 300 }
+    },
+    {
+      "id": "5",
+      "type": "LLMChain",
+      "name": "Recipe Extraction LLM",
+      "data": {
+        "prompt": "Extract recipe constraints from user query. Respond in JSON:\n{\n  \"meal_type\": \"\",\n  \"calories_max\": ,\n  \"preferences\": [],\n  \"allergies\": []\n}"
+      },
+      "position": { "x": 100, "y": 500 }
+    },
+    {
+      "id": "6",
+      "type": "HTTPRequest",
+      "name": "Recipe API Call",
+      "data": {
+        "method": "POST",
+        "url": "https://your-api.com/api/recipes",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "meal_type": "{{meal_type}}",
+          "calories_max": "{{calories_max}}",
+          "preferences": "{{preferences}}",
+          "allergies": "{{allergies}}"
+        }
+      },
+      "position": { "x": 400, "y": 500 }
+    },
+    {
+      "id": "7",
+      "type": "LLMChain",
+      "name": "Meal Logging Extraction LLM",
+      "data": {
+        "prompt": "Extract details for meal logging. Respond in JSON:\n{\n  \"meal_name\": \"\",\n  \"estimated_calories\": ,\n  \"datetime_of_consumption\": \"YYYY-MM-DD HH:mm:ss\"\n}"
+      },
+      "position": { "x": 100, "y": 700 }
+    },
+    {
+      "id": "8",
+      "type": "HTTPRequest",
+      "name": "Meal Logging API Call",
+      "data": {
+        "method": "POST",
+        "url": "https://your-api.com/api/meals",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "meal_name": "{{meal_name}}",
+          "calories": "{{estimated_calories}}",
+          "datetime": "{{datetime_of_consumption}}"
+        }
+      },
+      "position": { "x": 400, "y": 700 }
+    },
+    {
+      "id": "9",
+      "type": "LLMChain",
+      "name": "General Chat LLM",
+      "data": {
+        "prompt": "You are a friendly assistant. Answer general questions casually."
+      },
+      "position": { "x": 100, "y": 900 }
+    }
+  ],
+  "connections": []
+}
